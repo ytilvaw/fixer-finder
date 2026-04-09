@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fixer Finder
 
-## Getting Started
+Santa Clara County-only pre-foreclosure MVP built with Next.js and TypeScript.
 
-First, run the development server:
+## What is implemented
+
+- Public ZIP-based search UI
+- `POST /api/search` for pre-foreclosure property search
+- Property detail pages and `GET /api/properties/:id`
+- Internal admin QA page for quarantined records and ingestion runs
+- Weekly cron target at `/api/internal/ingest`
+- Postgres-ready schema with a sample-data fallback so the app runs immediately
+
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Try sample Santa Clara County ZIPs:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `95112`
+- `95050`
+- `94086`
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` and set values as needed:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+DATABASE_URL=
+INGESTION_SECRET=
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Leave `DATABASE_URL` empty to use the built-in demo dataset.
+- Set `INGESTION_SECRET` before exposing the ingestion route in non-local environments.
 
-## Deploy on Vercel
+## Database
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The schema lives in [`db/schema.sql`](./db/schema.sql) and defines:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `properties`
+- `property_addresses`
+- `foreclosure_events`
+- `ingestion_runs`
+
+## Ingestion
+
+`/api/internal/ingest` supports:
+
+- `GET` for a protected dry-run summary used by the weekly cron
+- `POST` with vendor-shaped raw records for validation and ingestion-run recording
+
+The current implementation validates and summarizes incoming records. Persistence hooks are intentionally minimal until a real Santa Clara vendor feed is wired.
+
+## Tests
+
+```bash
+npm run test
+```
